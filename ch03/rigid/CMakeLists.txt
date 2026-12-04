@@ -33,3 +33,6 @@ include(GoogleTest)
 add_executable(test_rigid tests/test_rigid.cpp tests/test_so3.cpp tests/test_skew.cpp)
 target_link_libraries(test_rigid PRIVATE rigid GTest::gtest_main)
 gtest_discover_tests(test_rigid)
+
+add_executable(spin_demo examples/spin_demo.cpp)
+target_link_libraries(spin_demo PRIVATE rigid)
