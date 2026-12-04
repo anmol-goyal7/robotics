@@ -30,6 +30,6 @@ target_link_libraries(rigid PUBLIC Eigen3::Eigen)
 enable_testing()
 include(GoogleTest)
 
-add_executable(test_rigid tests/test_rigid.cpp)
+add_executable(test_rigid tests/test_rigid.cpp tests/test_so3.cpp)
 target_link_libraries(test_rigid PRIVATE rigid GTest::gtest_main)
 gtest_discover_tests(test_rigid)

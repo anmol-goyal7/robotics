@@ -1,0 +1,69 @@
+#include <gtest/gtest.h>
+
+#include <cmath>
+
+#include <Eigen/Dense>
+
+#include "so3.hpp"
+
+namespace {
+
+constexpr double kTol = 1e-9;
+
+bool near(const Eigen::Vector3d &a, const Eigen::Vector3d &b) {
+  return (a - b).norm() < kTol;
+}
+
+const double kAngles[] = {0.0, M_PI / 6, M_PI / 2, -M_PI / 4};
+
+} // namespace
+
+TEST(SO3, RotXIsValidRotation) {
+  for (double t : kAngles) EXPECT_TRUE(rigid::isSO3(rigid::RotX(t))) << "theta=" << t;
+}
+
+TEST(SO3, RotYIsValidRotation) {
+  for (double t : kAngles) EXPECT_TRUE(rigid::isSO3(rigid::RotY(t))) << "theta=" << t;
+}
+
+TEST(SO3, RotZIsValidRotation) {
+  for (double t : kAngles) EXPECT_TRUE(rigid::isSO3(rigid::RotZ(t))) << "theta=" << t;
+}
+
+TEST(SO3, ReflectionIsRejected) {
+  const Eigen::Matrix3d mirror = Eigen::Vector3d(1.0, 1.0, -1.0).asDiagonal();
+  EXPECT_FALSE(rigid::isSO3(mirror));
+}
+
+TEST(SO3, NonOrthogonalIsRejected) {
+  const Eigen::Matrix3d scaled = 2.0 * Eigen::Matrix3d::Identity();
+  EXPECT_FALSE(rigid::isSO3(scaled));
+}
+
+// Right-hand rule, cyclic order x -> y -> z -> x.
+TEST(SO3, RotZCyclicXtoY) {
+  EXPECT_TRUE(near(rigid::RotZ(M_PI / 2) * Eigen::Vector3d::UnitX(),
+                   Eigen::Vector3d::UnitY()));
+}
+
+TEST(SO3, RotXCyclicYtoZ) {
+  EXPECT_TRUE(near(rigid::RotX(M_PI / 2) * Eigen::Vector3d::UnitY(),
+                   Eigen::Vector3d::UnitZ()));
+}
+
+TEST(SO3, RotYCyclicZtoX) {
+  EXPECT_TRUE(near(rigid::RotY(M_PI / 2) * Eigen::Vector3d::UnitZ(),
+                   Eigen::Vector3d::UnitX()));
+}
+
+// 3D rotations about different axes do not commute.
+TEST(SO3, RotationsDoNotCommute) {
+  const Eigen::Matrix3d xy = rigid::RotX(M_PI / 2) * rigid::RotY(M_PI / 2);
+  const Eigen::Matrix3d yx = rigid::RotY(M_PI / 2) * rigid::RotX(M_PI / 2);
+  EXPECT_GT((xy - yx).norm(), 1e-6);
+}
+
+// Product of rotations stays in SO(3) (closure).
+TEST(SO3, ProductIsValidRotation) {
+  EXPECT_TRUE(rigid::isSO3(rigid::RotX(0.3) * rigid::RotY(-1.1) * rigid::RotZ(2.0)));
+}
