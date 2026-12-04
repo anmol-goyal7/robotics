@@ -35,10 +35,7 @@ Eigen::Matrix3d RotZ(double theta) {
 }
 
 bool isSO3(const Eigen::Matrix3d &R, double tol) {
-  if ((R.transpose() * R - Eigen::Matrix3d::Identity()).norm() < tol &&
-      (std::abs(R.determinant() - 1)) < tol)
-    return true;
-  else
-    return false;
+  return ((R.transpose() * R - Eigen::Matrix3d::Identity()).norm() < tol &&
+          (std::abs(R.determinant() - 1)) < tol);
 }
 } // namespace rigid
