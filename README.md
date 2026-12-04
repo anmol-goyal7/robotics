@@ -1,7 +1,5 @@
 learning robotics from the book "Modern Robotics" by Kevin Lynch.
 
-all the c++ in ch02/arm2r/src, include and tests is handwritten by me. AI helped with the cmake/build setup, file organization, the csv dump in ch02/arm2r/examples/sample_workspace.cpp, and the plotting in ch02/arm2r/scripts/plot_workspace.py.
-
 ## ch02 - configuration space
 
 2R arm: angle wrapping, angular distance on S1, C-space distance on the torus T2, forward kinematics, and workspace sampling with a property test.
@@ -13,4 +11,14 @@ cd ch02/arm2r
 cmake -S . -B build && cmake --build build
 ctest --test-dir build --output-on-failure
 ./build/sample_workspace | python3 scripts/plot_workspace.py
+```
+
+## ch03 - rigid-body motions
+
+SO(3) rotations: `RotX`, `RotY`, `RotZ` and an `isSO3` check (orthonormal columns, det = +1). tests cover rejecting reflections, right-hand-rule axis order, non-commutativity, and closure under multiplication.
+
+```sh
+cd ch03/rigid
+cmake -S . -B build && cmake --build build
+ctest --test-dir build --output-on-failure
 ```
