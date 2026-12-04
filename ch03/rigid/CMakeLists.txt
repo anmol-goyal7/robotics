@@ -23,7 +23,7 @@ FetchContent_MakeAvailable(googletest)
 
 add_compile_options(-Wall -Wextra -Wpedantic -Werror=return-type)
 
-add_library(rigid STATIC src/rigid.cpp src/so3.cpp)
+add_library(rigid STATIC src/rigid.cpp src/so3.cpp src/skew.cpp)
 target_include_directories(rigid PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(rigid PUBLIC Eigen3::Eigen)
 
