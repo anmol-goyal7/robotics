@@ -1,4 +1,5 @@
 learning robotics from the book "Modern Robotics" by Kevin Lynch.
+commits might look AI generated but all the logical code is handwritten.
 
 ## ch02 - configuration space
 
@@ -11,6 +12,19 @@ cd ch02/arm2r
 cmake -S . -B build && cmake --build build
 ctest --test-dir build --output-on-failure
 ./build/sample_workspace | python3 scripts/plot_workspace.py
+```
+
+### torus demo (MuJoCo)
+
+the C-space of a 2R arm is a torus. two arms move between the same poses: red uses naive interpolation and green takes the shortest path on T2 (`wrapToPi`). the donut shows each arm's (th1, th2) as a point on the torus.
+
+[![torus demo](ch02/arm2r/docs/torus_still.png)](ch02/arm2r/docs/torus.mp4)
+
+```sh
+cd ch02/arm2r
+cmake -S . -B build -DARM2R_BUILD_VIZ=ON && cmake --build build
+./build/torus_demo
+./build/torus_demo --record docs/torus.mp4 --seconds 12
 ```
 
 ## ch03 - rigid-body motions
