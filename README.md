@@ -18,7 +18,7 @@ ctest --test-dir build --output-on-failure
 
 the C-space of a 2R arm is a torus. two arms move between the same poses: red uses naive interpolation and green takes the shortest path on T2 (`wrapToPi`). the donut shows each arm's (th1, th2) as a point on the torus.
 
-[![torus demo](ch02/arm2r/docs/torus_still.png)](ch02/arm2r/docs/torus.mp4)
+![torus demo](ch02/arm2r/docs/torus.gif)
 
 ```sh
 cd ch02/arm2r
