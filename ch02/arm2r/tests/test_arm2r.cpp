@@ -1,4 +1,4 @@
-#undef NDEBUG  // tests must check in every build type
+#undef NDEBUG
 #include "arm2r.hpp"
 #include <cassert>
 #include <cmath>
@@ -19,7 +19,6 @@ bool approxEq(double a, double b, double eps = 1e-9) {
 }
 
 int main() {
-  // wrapToPi
   assert(approxEq(wrapToPi(0.0), 0.0));
   assert(approxEq(wrapToPi(kPi / 2), kPi / 2));
   assert(approxEq(wrapToPi(kPi), kPi));
@@ -28,7 +27,6 @@ int main() {
   assert(approxEq(wrapToPi(-3 * kPi / 2), kPi / 2));
   assert(approxEq(wrapToPi(7.0), 7.0 - 2 * kPi));
 
-  // angDist
   assert(approxEq(angDist(0.0, 0.0), 0.0));
   assert(approxEq(angDist(kPi - 0.01, -kPi + 0.01), 0.02));
   assert(approxEq(angDist(0.0, kPi / 2), kPi / 2));
@@ -37,7 +35,6 @@ int main() {
   assert(approxEq(angDist(0.0, 2 * kPi), 0.0));
   assert(approxEq(angDist(-3 * kPi / 4, 3 * kPi / 4), kPi / 2));
 
-  // cspaceDist
   assert(approxEq(cspaceDist(Config2R{0, 0}, Config2R{0, 0}), 0.0));
   assert(approxEq(cspaceDist(Config2R{0, 0}, Config2R{0.3, 0.4}), 0.5));
   assert(approxEq(cspaceDist(Config2R{0.3, 0.4}, Config2R{0, 0}), 0.5));
@@ -47,18 +44,16 @@ int main() {
                              Config2R{-kPi + 0.01, -kPi + 0.01}),
                   0.02 * std::sqrt(2.0)));
 
-  // fk2R (L1 = 2, L2 = 1)
   Vec2 p;
-  p = fk2R(Config2R{0, 0}, 2, 1); // straight along +x
+  p = fk2R(Config2R{0, 0}, 2, 1);
   assert(approxEq(p.x, 3) && approxEq(p.y, 0));
-  p = fk2R(Config2R{kPi / 2, 0}, 2, 1); // straight up: sin/cos swap
+  p = fk2R(Config2R{kPi / 2, 0}, 2, 1);
   assert(approxEq(p.x, 0) && approxEq(p.y, 3));
-  p = fk2R(Config2R{0, kPi / 2}, 2, 1); // elbow 90: L1/L2 swap
+  p = fk2R(Config2R{0, kPi / 2}, 2, 1);
   assert(approxEq(p.x, 2) && approxEq(p.y, 1));
-  p = fk2R(Config2R{kPi / 2, kPi / 2}, 2, 1); // catches cos(th2) bug
+  p = fk2R(Config2R{kPi / 2, kPi / 2}, 2, 1);
   assert(approxEq(p.x, -1) && approxEq(p.y, 2));
 
-  // sampleWorkspace
   std::vector<Vec2> pts = sampleWorkspace(2, 1, 50);
   assert(pts.size() == 2500);
 

@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""Plot the 2R workspace from CSV on stdin.
-
-Usage: ./build/sample_workspace | python3 scripts/plot_workspace.py
-"""
 import csv
 import sys
 from pathlib import Path
