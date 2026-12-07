@@ -36,3 +36,6 @@ gtest_discover_tests(test_rigid)
 
 add_executable(spin_demo examples/spin_demo.cpp)
 target_link_libraries(spin_demo PRIVATE rigid)
+
+add_executable(expm_diag examples/expm_diag.cpp)
+target_link_libraries(expm_diag PRIVATE rigid)
