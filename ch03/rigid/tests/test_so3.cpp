@@ -107,3 +107,37 @@ TEST(MatrixExp3, MatchesModernRoboticsExample) {
   // clang-format on
   EXPECT_TRUE(nearM(rigid::MatrixExp3(so3), expected, 1e-6));
 }
+
+TEST(MatrixLog3, IdentityGivesZero) {
+  EXPECT_TRUE(nearM(rigid::MatrixLog3(Eigen::Matrix3d::Identity()), Eigen::Matrix3d::Zero()));
+}
+
+TEST(MatrixLog3, InvertsMatrixExp3GeneralCase) {
+  const double thetas[] = {0.3, 1.0, 2.0, 3.0};
+  for (double th : thetas) {
+    const Eigen::Matrix3d so3 = rigid::skew(Eigen::Vector3d(1, -2, 0.5).normalized()) * th;
+    EXPECT_TRUE(nearM(rigid::MatrixLog3(rigid::MatrixExp3(so3)), so3, 1e-7)) << "theta=" << th;
+  }
+}
+
+// theta = pi: the axis sign is ambiguous, so check the round trip R -> log -> exp -> R.
+TEST(MatrixLog3, HalfTurnRoundTrips) {
+  const Eigen::Matrix3d Rs[] = {rigid::RotX(M_PI), rigid::RotY(M_PI), rigid::RotZ(M_PI)};
+  for (const auto &R : Rs) {
+    EXPECT_TRUE(nearM(rigid::MatrixExp3(rigid::MatrixLog3(R)), R, 1e-7));
+  }
+}
+
+// Expected values from the Modern Robotics library docstring for MatrixLog3.
+TEST(MatrixLog3, MatchesModernRoboticsExample) {
+  Eigen::Matrix3d R, expected;
+  // clang-format off
+  R << 0, 0, 1,
+       1, 0, 0,
+       0, 1, 0;
+  expected <<           0, -1.20919958,  1.20919958,
+               1.20919958,           0, -1.20919958,
+              -1.20919958,  1.20919958,           0;
+  // clang-format on
+  EXPECT_TRUE(nearM(rigid::MatrixLog3(R), expected, 1e-6));
+}

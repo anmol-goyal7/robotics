@@ -1,3 +1,4 @@
+
 #include "so3.hpp"
 #include "skew.hpp"
 #include <cmath>
@@ -50,5 +51,33 @@ Eigen::Matrix3d MatrixExp3(const Eigen::Matrix3d &so3mat) {
 
   return Eigen::Matrix3d::Identity() + std::sin(theta) * omgmat +
          (1 - std::cos(theta)) * omgmat * omgmat;
+}
+
+Eigen::Matrix3d MatrixLog3(const Eigen::Matrix3d &R) {
+  const double eps = 1e-9;
+  if (std::abs(R.trace() - 3) < eps) {
+    return Eigen::Matrix3d::Zero();
+  }
+  if (std::abs(R.trace() + 1) < eps) {
+    Eigen::Vector3d w2;
+    if (std::abs(1 + R(2, 2)) > eps) {
+      double scalefactor = 1 / std::sqrt(2 * (1 + R(2, 2)));
+      w2 << scalefactor * R(0, 2), scalefactor * R(1, 2),
+          scalefactor * (1 + R(2, 2));
+    } else if (std::abs(1 + R(1, 1)) > eps) {
+      double scalefactor = 1 / std::sqrt(2 * (1 + R(1, 1)));
+      w2 << scalefactor * R(0, 1), scalefactor * (1 + R(1, 1)),
+          scalefactor * R(2, 1);
+    } else {
+      double scalefactor = 1 / std::sqrt(2 * (1 + R(0, 0)));
+      w2 << scalefactor * (1 + R(0, 0)), scalefactor * R(1, 0),
+          scalefactor * R(2, 0);
+    }
+    return skew(w2 * M_PI);
+  }
+
+  double theta = std::acos((R.trace() - 1) / 2);
+  Eigen::Matrix3d omgtheta = (R - R.transpose()) / (2 * std::sin(theta));
+  return omgtheta * theta;
 }
 } // namespace rigid
