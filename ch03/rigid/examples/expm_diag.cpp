@@ -13,8 +13,7 @@ Eigen::Matrix2d Mt(const Eigen::Matrix2d &A, double t) {
 
 int main() {
   Eigen::Matrix2d A;
-  A << 2.0, 0.0,
-       0.0, -3.0;
+  A << 2.0, 0.0, 0.0, -3.0;
 
   Eigen::Vector2d x0;
   x0 << 1.0, 1.0;

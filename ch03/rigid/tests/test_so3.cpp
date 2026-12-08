@@ -20,15 +20,18 @@ const double kAngles[] = {0.0, M_PI / 6, M_PI / 2, -M_PI / 4};
 } // namespace
 
 TEST(SO3, RotXIsValidRotation) {
-  for (double t : kAngles) EXPECT_TRUE(rigid::isSO3(rigid::RotX(t))) << "theta=" << t;
+  for (double t : kAngles)
+    EXPECT_TRUE(rigid::isSO3(rigid::RotX(t))) << "theta=" << t;
 }
 
 TEST(SO3, RotYIsValidRotation) {
-  for (double t : kAngles) EXPECT_TRUE(rigid::isSO3(rigid::RotY(t))) << "theta=" << t;
+  for (double t : kAngles)
+    EXPECT_TRUE(rigid::isSO3(rigid::RotY(t))) << "theta=" << t;
 }
 
 TEST(SO3, RotZIsValidRotation) {
-  for (double t : kAngles) EXPECT_TRUE(rigid::isSO3(rigid::RotZ(t))) << "theta=" << t;
+  for (double t : kAngles)
+    EXPECT_TRUE(rigid::isSO3(rigid::RotZ(t))) << "theta=" << t;
 }
 
 TEST(SO3, ReflectionIsRejected) {
@@ -66,21 +69,25 @@ TEST(SO3, RotationsDoNotCommute) {
 
 // Product of rotations stays in SO(3) (closure).
 TEST(SO3, ProductIsValidRotation) {
-  EXPECT_TRUE(rigid::isSO3(rigid::RotX(0.3) * rigid::RotY(-1.1) * rigid::RotZ(2.0)));
+  EXPECT_TRUE(
+      rigid::isSO3(rigid::RotX(0.3) * rigid::RotY(-1.1) * rigid::RotZ(2.0)));
 }
 
 namespace {
-bool nearM(const Eigen::Matrix3d &a, const Eigen::Matrix3d &b, double tol = kTol) {
+bool nearM(const Eigen::Matrix3d &a, const Eigen::Matrix3d &b,
+           double tol = kTol) {
   return (a - b).norm() < tol;
 }
 } // namespace
 
 TEST(MatrixExp3, ZeroGivesIdentity) {
-  EXPECT_TRUE(nearM(rigid::MatrixExp3(Eigen::Matrix3d::Zero()), Eigen::Matrix3d::Identity()));
+  EXPECT_TRUE(nearM(rigid::MatrixExp3(Eigen::Matrix3d::Zero()),
+                    Eigen::Matrix3d::Identity()));
 }
 
 TEST(MatrixExp3, ZAxisQuarterTurnMatchesRotZ) {
-  const Eigen::Matrix3d so3 = rigid::skew(Eigen::Vector3d(0, 0, 1)) * (M_PI / 2);
+  const Eigen::Matrix3d so3 =
+      rigid::skew(Eigen::Vector3d(0, 0, 1)) * (M_PI / 2);
   EXPECT_TRUE(nearM(rigid::MatrixExp3(so3), rigid::RotZ(M_PI / 2)));
 }
 
@@ -90,7 +97,8 @@ TEST(MatrixExp3, XAxisMatchesRotX) {
 }
 
 TEST(MatrixExp3, ResultIsValidRotation) {
-  const Eigen::Matrix3d so3 = rigid::skew(Eigen::Vector3d(1, 2, 3).normalized()) * 1.1;
+  const Eigen::Matrix3d so3 =
+      rigid::skew(Eigen::Vector3d(1, 2, 3).normalized()) * 1.1;
   EXPECT_TRUE(rigid::isSO3(rigid::MatrixExp3(so3)));
 }
 
@@ -109,20 +117,25 @@ TEST(MatrixExp3, MatchesModernRoboticsExample) {
 }
 
 TEST(MatrixLog3, IdentityGivesZero) {
-  EXPECT_TRUE(nearM(rigid::MatrixLog3(Eigen::Matrix3d::Identity()), Eigen::Matrix3d::Zero()));
+  EXPECT_TRUE(nearM(rigid::MatrixLog3(Eigen::Matrix3d::Identity()),
+                    Eigen::Matrix3d::Zero()));
 }
 
 TEST(MatrixLog3, InvertsMatrixExp3GeneralCase) {
   const double thetas[] = {0.3, 1.0, 2.0, 3.0};
   for (double th : thetas) {
-    const Eigen::Matrix3d so3 = rigid::skew(Eigen::Vector3d(1, -2, 0.5).normalized()) * th;
-    EXPECT_TRUE(nearM(rigid::MatrixLog3(rigid::MatrixExp3(so3)), so3, 1e-7)) << "theta=" << th;
+    const Eigen::Matrix3d so3 =
+        rigid::skew(Eigen::Vector3d(1, -2, 0.5).normalized()) * th;
+    EXPECT_TRUE(nearM(rigid::MatrixLog3(rigid::MatrixExp3(so3)), so3, 1e-7))
+        << "theta=" << th;
   }
 }
 
-// theta = pi: the axis sign is ambiguous, so check the round trip R -> log -> exp -> R.
+// theta = pi: the axis sign is ambiguous, so check the round trip R -> log ->
+// exp -> R.
 TEST(MatrixLog3, HalfTurnRoundTrips) {
-  const Eigen::Matrix3d Rs[] = {rigid::RotX(M_PI), rigid::RotY(M_PI), rigid::RotZ(M_PI)};
+  const Eigen::Matrix3d Rs[] = {rigid::RotX(M_PI), rigid::RotY(M_PI),
+                                rigid::RotZ(M_PI)};
   for (const auto &R : Rs) {
     EXPECT_TRUE(nearM(rigid::MatrixExp3(rigid::MatrixLog3(R)), R, 1e-7));
   }

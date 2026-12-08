@@ -20,4 +20,4 @@ struct Vec2 {
 Vec2 fk2R(const Config2R &q, double L1, double L2);
 
 std::vector<Vec2> sampleWorkspace(double L1, double L2, int n);
-}
+} // namespace arm2r

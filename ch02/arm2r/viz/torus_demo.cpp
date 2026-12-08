@@ -76,7 +76,7 @@ void pushIfMoved(std::vector<Vec3> &trail, const Vec3 &p) {
     trail.push_back(p);
 }
 
-}
+} // namespace
 
 int main(int argc, char **argv) {
   viewer::Options opts;

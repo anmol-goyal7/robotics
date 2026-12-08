@@ -50,4 +50,4 @@ std::vector<Vec2> sampleWorkspace(double L1, double L2, int n) {
   }
   return pts;
 }
-}
+} // namespace arm2r
