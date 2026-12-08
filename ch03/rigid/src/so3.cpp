@@ -1,5 +1,5 @@
 #include "so3.hpp"
-
+#include "skew.hpp"
 #include <cmath>
 
 namespace rigid {
@@ -37,5 +37,18 @@ Eigen::Matrix3d RotZ(double theta) {
 bool isSO3(const Eigen::Matrix3d &R, double tol) {
   return ((R.transpose() * R - Eigen::Matrix3d::Identity()).norm() < tol &&
           (std::abs(R.determinant() - 1)) < tol);
+}
+
+Eigen::Matrix3d MatrixExp3(const Eigen::Matrix3d &so3mat) {
+  Eigen::Vector3d omgtheta = unskew(so3mat);
+  double theta = omgtheta.norm();
+  double eps = 1e-9;
+  if (theta > -eps && theta < eps) {
+    return Eigen::Matrix3d::Identity();
+  }
+  Eigen::Matrix3d omgmat = so3mat / theta;
+
+  return Eigen::Matrix3d::Identity() + std::sin(theta) * omgmat +
+         (1 - std::cos(theta)) * omgmat * omgmat;
 }
 } // namespace rigid

@@ -4,6 +4,7 @@
 
 #include <Eigen/Dense>
 
+#include "skew.hpp"
 #include "so3.hpp"
 
 namespace {
@@ -66,4 +67,43 @@ TEST(SO3, RotationsDoNotCommute) {
 // Product of rotations stays in SO(3) (closure).
 TEST(SO3, ProductIsValidRotation) {
   EXPECT_TRUE(rigid::isSO3(rigid::RotX(0.3) * rigid::RotY(-1.1) * rigid::RotZ(2.0)));
+}
+
+namespace {
+bool nearM(const Eigen::Matrix3d &a, const Eigen::Matrix3d &b, double tol = kTol) {
+  return (a - b).norm() < tol;
+}
+} // namespace
+
+TEST(MatrixExp3, ZeroGivesIdentity) {
+  EXPECT_TRUE(nearM(rigid::MatrixExp3(Eigen::Matrix3d::Zero()), Eigen::Matrix3d::Identity()));
+}
+
+TEST(MatrixExp3, ZAxisQuarterTurnMatchesRotZ) {
+  const Eigen::Matrix3d so3 = rigid::skew(Eigen::Vector3d(0, 0, 1)) * (M_PI / 2);
+  EXPECT_TRUE(nearM(rigid::MatrixExp3(so3), rigid::RotZ(M_PI / 2)));
+}
+
+TEST(MatrixExp3, XAxisMatchesRotX) {
+  const Eigen::Matrix3d so3 = rigid::skew(Eigen::Vector3d(1, 0, 0)) * 0.7;
+  EXPECT_TRUE(nearM(rigid::MatrixExp3(so3), rigid::RotX(0.7)));
+}
+
+TEST(MatrixExp3, ResultIsValidRotation) {
+  const Eigen::Matrix3d so3 = rigid::skew(Eigen::Vector3d(1, 2, 3).normalized()) * 1.1;
+  EXPECT_TRUE(rigid::isSO3(rigid::MatrixExp3(so3)));
+}
+
+// Expected values from the Modern Robotics library docstring for MatrixExp3.
+TEST(MatrixExp3, MatchesModernRoboticsExample) {
+  Eigen::Matrix3d so3, expected;
+  // clang-format off
+  so3 <<  0, -3,  2,
+          3,  0, -1,
+         -2,  1,  0;
+  expected << -0.69492056,  0.71352099,  0.08929286,
+              -0.19200697, -0.30378504,  0.93319235,
+               0.69297817,  0.63134970,  0.34810748;
+  // clang-format on
+  EXPECT_TRUE(nearM(rigid::MatrixExp3(so3), expected, 1e-6));
 }
