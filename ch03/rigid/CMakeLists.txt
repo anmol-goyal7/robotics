@@ -23,14 +23,14 @@ FetchContent_MakeAvailable(googletest)
 
 add_compile_options(-Wall -Wextra -Wpedantic -Werror=return-type)
 
-add_library(rigid STATIC src/rigid.cpp src/so3.cpp src/skew.cpp)
+add_library(rigid STATIC src/rigid.cpp src/so3.cpp src/se3.cpp src/skew.cpp)
 target_include_directories(rigid PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(rigid PUBLIC Eigen3::Eigen)
 
 enable_testing()
 include(GoogleTest)
 
-add_executable(test_rigid tests/test_rigid.cpp tests/test_so3.cpp tests/test_skew.cpp)
+add_executable(test_rigid tests/test_rigid.cpp tests/test_so3.cpp tests/test_se3.cpp tests/test_skew.cpp)
 target_link_libraries(test_rigid PRIVATE rigid GTest::gtest_main)
 gtest_discover_tests(test_rigid)
 

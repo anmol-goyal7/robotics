@@ -1,0 +1,23 @@
+#include "se3.hpp"
+
+#include "skew.hpp"
+
+namespace rigid {
+Eigen::Matrix4d VecTose3(const Vec6 &se3) {
+  Eigen::Matrix4d se3mat = Eigen::Matrix4d::Zero();
+  Eigen::Vector3d w = se3.head<3>();
+  Eigen::Vector3d v = se3.tail<3>();
+  se3mat.block<3, 3>(0, 0) = skew(w);
+  se3mat.block<3, 1>(0, 3) = v;
+  return se3mat;
+}
+
+Vec6 se3ToVec(const Eigen::Matrix4d &se3mat) {
+  Eigen::Vector3d w = unskew(se3mat.block<3, 3>(0, 0));
+  Eigen::Vector3d v = se3mat.block<3, 1>(0, 3);
+  Vec6 V;
+  V << w, v;
+  return V;
+}
+
+} // namespace rigid
