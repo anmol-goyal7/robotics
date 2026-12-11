@@ -1,8 +1,11 @@
 #include <gtest/gtest.h>
 
+#include <cmath>
+
 #include <Eigen/Dense>
 
 #include "se3.hpp"
+#include "so3.hpp"
 
 namespace {
 
@@ -54,4 +57,47 @@ TEST(SE3, RoundTripVecToMatToVec) {
   rigid::Vec6 V;
   V << 0.3, -1.2, 0.7, 4.0, -5.5, 2.25;
   EXPECT_TRUE((rigid::se3ToVec(rigid::VecTose3(V)) - V).isZero(kTol));
+}
+
+// ---- RpToTrans (MR 3.3.1) ----
+
+// Expected values from the Modern Robotics library docstring for RpToTrans.
+TEST(RpToTrans, MatchesModernRoboticsExample) {
+  Eigen::Matrix3d R;
+  // clang-format off
+  R << 1, 0,  0,
+       0, 0, -1,
+       0, 1,  0;
+  // clang-format on
+  Eigen::Matrix4d expected;
+  // clang-format off
+  expected << 1, 0,  0, 1,
+              0, 0, -1, 2,
+              0, 1,  0, 5,
+              0, 0,  0, 1;
+  // clang-format on
+  EXPECT_TRUE(
+      (rigid::RpToTrans(R, Eigen::Vector3d(1, 2, 5)) - expected).norm() < kTol);
+}
+
+TEST(RpToTrans, BottomRowIs0001) {
+  Eigen::Matrix4d T =
+      rigid::RpToTrans(rigid::RotZ(0.8), Eigen::Vector3d(-3, 4, 7));
+  EXPECT_TRUE((T.row(3) - Eigen::RowVector4d(0, 0, 0, 1)).norm() < kTol);
+}
+
+TEST(RpToTrans, BlocksHoldRandP) {
+  Eigen::Matrix3d R = rigid::RotY(-0.4) * rigid::RotX(1.3);
+  Eigen::Vector3d p(0.5, -2, 9);
+  Eigen::Matrix4d T = rigid::RpToTrans(R, p);
+  EXPECT_TRUE((T.block<3, 3>(0, 0) - R).norm() < kTol);
+  EXPECT_TRUE((T.block<3, 1>(0, 3) - p).norm() < kTol);
+}
+
+TEST(RpToTrans, MovesPointByRotateThenShift) {
+  // RotX(90deg), p = (0,0,1): point (0,1,0) -> (0,0,2)
+  Eigen::Matrix4d T =
+      rigid::RpToTrans(rigid::RotX(M_PI / 2), Eigen::Vector3d(0, 0, 1));
+  Eigen::Vector4d x(0, 1, 0, 1);
+  EXPECT_TRUE((T * x - Eigen::Vector4d(0, 0, 2, 1)).norm() < kTol);
 }

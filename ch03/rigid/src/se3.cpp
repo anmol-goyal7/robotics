@@ -20,4 +20,13 @@ Vec6 se3ToVec(const Eigen::Matrix4d &se3mat) {
   return V;
 }
 
+Eigen::Matrix4d RpToTrans(const Eigen::Matrix3d &R, const Eigen::Vector3d &p) {
+  Eigen::Matrix4d T = Eigen::Matrix4d::Zero();
+  T(3, 3) = 1;
+
+  T.block<3, 3>(0, 0) = R;
+  T.block<3, 1>(0, 3) = p;
+
+  return T;
+}
 } // namespace rigid
