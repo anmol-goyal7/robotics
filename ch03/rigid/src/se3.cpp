@@ -1,6 +1,7 @@
 #include "se3.hpp"
 
 #include "skew.hpp"
+#include "so3.hpp"
 
 namespace rigid {
 Eigen::Matrix4d VecTose3(const Vec6 &se3) {
@@ -36,5 +37,13 @@ TransToRp(const Eigen::Matrix4d &T) {
   Eigen::Vector3d p = T.block<3, 1>(0, 3);
 
   return {R, p};
+}
+
+Eigen::Matrix4d TransInv(const Eigen::Matrix4d &T) {
+  Eigen::Matrix3d R = T.block<3, 3>(0, 0);
+  Eigen::Vector3d p = T.block<3, 1>(0, 3);
+  Eigen::Matrix3d Rt = RotInv(R);
+
+  return RpToTrans(Rt, -Rt * p);
 }
 } // namespace rigid

@@ -11,4 +11,5 @@ Vec6 se3ToVec(const Eigen::Matrix4d &se3mat);
 
 Eigen::Matrix4d RpToTrans(const Eigen::Matrix3d &R, const Eigen::Vector3d &p);
 std::pair<Eigen::Matrix3d, Eigen::Vector3d> TransToRp(const Eigen::Matrix4d &T);
+Eigen::Matrix4d TransInv(const Eigen::Matrix4d &T);
 } // namespace rigid
