@@ -173,3 +173,39 @@ TEST(TransInv, InverseOfInverseIsOriginal) {
       rigid::RpToTrans(rigid::RotY(1.7), Eigen::Vector3d(-0.3, 0.8, 6));
   EXPECT_TRUE((rigid::TransInv(rigid::TransInv(T)) - T).norm() < kTol);
 }
+
+TEST(isSE3, AcceptsValidTransformWithNonzeroP) {
+  Eigen::Matrix4d T = rigid::RpToTrans(rigid::RotZ(0.7) * rigid::RotX(1.2),
+                                       Eigen::Vector3d(3, -2, 5));
+  EXPECT_TRUE(rigid::isSE3(T));
+}
+
+TEST(isSE3, AcceptsIdentity) {
+  EXPECT_TRUE(rigid::isSE3(Eigen::Matrix4d::Identity()));
+}
+
+TEST(isSE3, RejectsBadBottomRow) {
+  Eigen::Matrix4d T =
+      rigid::RpToTrans(rigid::RotY(0.4), Eigen::Vector3d(1, 2, 3));
+  T(3, 0) = 0.5;
+  EXPECT_FALSE(rigid::isSE3(T));
+}
+
+TEST(isSE3, RejectsBottomRightNotOne) {
+  Eigen::Matrix4d T = Eigen::Matrix4d::Identity();
+  T(3, 3) = 2;
+  EXPECT_FALSE(rigid::isSE3(T));
+}
+
+TEST(isSE3, RejectsScaledRotation) {
+  Eigen::Matrix4d T = rigid::RpToTrans(2.0 * Eigen::Matrix3d::Identity(),
+                                       Eigen::Vector3d(0, 0, 1));
+  EXPECT_FALSE(rigid::isSE3(T));
+}
+
+TEST(isSE3, RejectsReflection) {
+  Eigen::Matrix3d R = Eigen::Matrix3d::Identity();
+  R(2, 2) = -1; // orthogonal but det = -1
+  Eigen::Matrix4d T = rigid::RpToTrans(R, Eigen::Vector3d::Zero());
+  EXPECT_FALSE(rigid::isSE3(T));
+}
