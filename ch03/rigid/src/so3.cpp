@@ -36,6 +36,20 @@ Eigen::Matrix3d RotZ(double theta) {
 }
 
 Eigen::Matrix3d RotInv(const Eigen::Matrix3d &S) { return S.transpose(); }
+
+std::pair<double, Eigen::Vector3d> AxisAng3(const Eigen::Vector3d &expc3) {
+
+  double theta = std::sqrt(expc3(0) * expc3(0) + expc3(1) * expc3(1) +
+                           expc3(2) * expc3(2));
+  if (theta < 1e-9) {
+    return {theta, Eigen::Vector3d::Zero()};
+  }
+  Eigen::Vector3d axis;
+  axis << expc3(0) / theta, expc3(1) / theta, expc3(2) / theta;
+
+  return {theta, axis};
+}
+
 bool isSO3(const Eigen::Matrix3d &R, double tol) {
   return ((R.transpose() * R - Eigen::Matrix3d::Identity()).norm() < tol &&
           (std::abs(R.determinant() - 1)) < tol);

@@ -187,3 +187,41 @@ TEST(RotInv, MatchesModernRoboticsExample) {
   // clang-format on
   EXPECT_TRUE(nearM(rigid::RotInv(R), expected, kTol));
 }
+
+// ---- AxisAng3 (MR 3.2.3) ----  returns {theta, axis}
+
+// Expected values from the Modern Robotics library docstring for AxisAng3.
+TEST(AxisAng3, MatchesModernRoboticsExample) {
+  auto [theta, axis] = rigid::AxisAng3(Eigen::Vector3d(1, 2, 3));
+  EXPECT_NEAR(theta, 3.7416573867739413, 1e-9);
+  EXPECT_TRUE((axis - Eigen::Vector3d(0.26726124, 0.53452248, 0.80178373))
+                  .norm() < 1e-6);
+}
+
+TEST(AxisAng3, AxisIsUnitLength) {
+  auto [theta, axis] = rigid::AxisAng3(Eigen::Vector3d(2, -1, 2));
+  EXPECT_NEAR(theta, 3.0, kTol);
+  EXPECT_NEAR(axis.norm(), 1.0, kTol);
+}
+
+TEST(AxisAng3, AxisTimesThetaRebuildsInput) {
+  Eigen::Vector3d expc3(-0.4, 1.3, 0.25);
+  auto [theta, axis] = rigid::AxisAng3(expc3);
+  EXPECT_TRUE(near(axis * theta, expc3));
+}
+
+TEST(AxisAng3, ZeroInputGivesZeroAngleAndNoNaN) {
+  auto [theta, axis] = rigid::AxisAng3(Eigen::Vector3d::Zero());
+  EXPECT_EQ(theta, 0.0);
+  EXPECT_TRUE(axis.allFinite());
+}
+
+TEST(AxisAng3, AgreesWithMatrixLog3) {
+  // rotate 1.2 rad about the unit axis (0, 0.6, 0.8)
+  Eigen::Vector3d w(0, 0.6, 0.8);
+  Eigen::Matrix3d R = rigid::MatrixExp3(rigid::skew(w * 1.2));
+  auto [theta, axis] =
+      rigid::AxisAng3(rigid::unskew(rigid::MatrixLog3(R)));
+  EXPECT_NEAR(theta, 1.2, 1e-9);
+  EXPECT_TRUE((axis - w).norm() < 1e-9);
+}
