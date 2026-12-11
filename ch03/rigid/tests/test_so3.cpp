@@ -194,8 +194,9 @@ TEST(RotInv, MatchesModernRoboticsExample) {
 TEST(AxisAng3, MatchesModernRoboticsExample) {
   auto [theta, axis] = rigid::AxisAng3(Eigen::Vector3d(1, 2, 3));
   EXPECT_NEAR(theta, 3.7416573867739413, 1e-9);
-  EXPECT_TRUE((axis - Eigen::Vector3d(0.26726124, 0.53452248, 0.80178373))
-                  .norm() < 1e-6);
+  EXPECT_TRUE(
+      (axis - Eigen::Vector3d(0.26726124, 0.53452248, 0.80178373)).norm() <
+      1e-6);
 }
 
 TEST(AxisAng3, AxisIsUnitLength) {
@@ -220,8 +221,7 @@ TEST(AxisAng3, AgreesWithMatrixLog3) {
   // rotate 1.2 rad about the unit axis (0, 0.6, 0.8)
   Eigen::Vector3d w(0, 0.6, 0.8);
   Eigen::Matrix3d R = rigid::MatrixExp3(rigid::skew(w * 1.2));
-  auto [theta, axis] =
-      rigid::AxisAng3(rigid::unskew(rigid::MatrixLog3(R)));
+  auto [theta, axis] = rigid::AxisAng3(rigid::unskew(rigid::MatrixLog3(R)));
   EXPECT_NEAR(theta, 1.2, 1e-9);
   EXPECT_TRUE((axis - w).norm() < 1e-9);
 }

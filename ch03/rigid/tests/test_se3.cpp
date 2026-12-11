@@ -101,3 +101,34 @@ TEST(RpToTrans, MovesPointByRotateThenShift) {
   Eigen::Vector4d x(0, 1, 0, 1);
   EXPECT_TRUE((T * x - Eigen::Vector4d(0, 0, 2, 1)).norm() < kTol);
 }
+
+// ---- TransToRp (MR 3.3.1) ----  returns {R, p}
+
+// Expected values from the Modern Robotics library docstring for TransToRp.
+TEST(TransToRp, MatchesModernRoboticsExample) {
+  Eigen::Matrix4d T;
+  // clang-format off
+  T << 1, 0,  0, 0,
+       0, 0, -1, 0,
+       0, 1,  0, 3,
+       0, 0,  0, 1;
+  // clang-format on
+  auto [R, p] = rigid::TransToRp(T);
+  EXPECT_TRUE((R - rigid::RotX(M_PI / 2)).norm() < kTol);
+  EXPECT_TRUE((p - Eigen::Vector3d(0, 0, 3)).norm() < kTol);
+}
+
+TEST(TransToRp, UndoesRpToTrans) {
+  Eigen::Matrix3d R0 = rigid::RotZ(1.1) * rigid::RotY(-0.6);
+  Eigen::Vector3d p0(4, -1, 2.5);
+  auto [R, p] = rigid::TransToRp(rigid::RpToTrans(R0, p0));
+  EXPECT_TRUE((R - R0).norm() < kTol);
+  EXPECT_TRUE((p - p0).norm() < kTol);
+}
+
+TEST(TransToRp, RpToTransRebuildsT) {
+  Eigen::Matrix4d T =
+      rigid::RpToTrans(rigid::RotX(0.3), Eigen::Vector3d(7, 8, 9));
+  auto [R, p] = rigid::TransToRp(T);
+  EXPECT_TRUE((rigid::RpToTrans(R, p) - T).norm() < kTol);
+}

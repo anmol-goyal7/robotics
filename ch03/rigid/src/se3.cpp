@@ -29,4 +29,12 @@ Eigen::Matrix4d RpToTrans(const Eigen::Matrix3d &R, const Eigen::Vector3d &p) {
 
   return T;
 }
+
+std::pair<Eigen::Matrix3d, Eigen::Vector3d>
+TransToRp(const Eigen::Matrix4d &T) {
+  Eigen::Matrix3d R = T.block<3, 3>(0, 0);
+  Eigen::Vector3d p = T.block<3, 1>(0, 3);
+
+  return {R, p};
+}
 } // namespace rigid
