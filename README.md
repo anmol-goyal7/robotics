@@ -30,8 +30,16 @@ cmake -S . -B build -DARM2R_BUILD_VIZ=ON && cmake --build build
 
 SO(3) rotations: `RotX`, `RotY`, `RotZ` and an `isSO3` check (orthonormal columns, det = +1). tests cover rejecting reflections, right-hand-rule axis order, non-commutativity, and closure under multiplication.
 
+so(3) and exponential coordinates: `skew` / `unskew` for the [w] matrix, `RotInv`, `AxisAng3`, `MatrixExp3` (Rodrigues' formula) and `MatrixLog3` (with the theta = 0 and theta = pi cases). tests check [w]p = w x p, exp/log round trips, and the Modern Robotics library examples.
+
+SE(3) transforms: `RpToTrans`, `TransToRp`, `TransInv`, `isSE3`, and `VecTose3` / `se3ToVec` for twists. tests cover T⁻¹T = I, the inverse position not being just -p, and rejecting bad bottom rows, scaled rotations and reflections.
+
+needs Eigen3. googletest is fetched by CMake.
+
 ```sh
 cd ch03/rigid
 cmake -S . -B build && cmake --build build
 ctest --test-dir build --output-on-failure
+./build/spin_demo
+./build/expm_diag
 ```
