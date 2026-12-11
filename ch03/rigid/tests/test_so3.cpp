@@ -154,3 +154,36 @@ TEST(MatrixLog3, MatchesModernRoboticsExample) {
   // clang-format on
   EXPECT_TRUE(nearM(rigid::MatrixLog3(R), expected, 1e-6));
 }
+
+// ---- RotInv (MR 3.2.1) ----
+
+TEST(RotInv, TimesOriginalIsIdentity) {
+  Eigen::Matrix3d R = rigid::RotZ(M_PI / 3) * rigid::RotX(-M_PI / 5);
+  EXPECT_TRUE(nearM(rigid::RotInv(R) * R, Eigen::Matrix3d::Identity(), kTol));
+  EXPECT_TRUE(nearM(R * rigid::RotInv(R), Eigen::Matrix3d::Identity(), kTol));
+}
+
+TEST(RotInv, UndoesRotZ) {
+  for (double t : kAngles) {
+    EXPECT_TRUE(nearM(rigid::RotInv(rigid::RotZ(t)), rigid::RotZ(-t), kTol));
+  }
+}
+
+TEST(RotInv, ResultIsValidRotation) {
+  Eigen::Matrix3d R = rigid::RotY(0.7) * rigid::RotZ(1.1);
+  EXPECT_TRUE(rigid::isSO3(rigid::RotInv(R)));
+}
+
+// Expected values from the Modern Robotics library docstring for RotInv.
+TEST(RotInv, MatchesModernRoboticsExample) {
+  Eigen::Matrix3d R, expected;
+  // clang-format off
+  R        << 0, 0, 1,
+              1, 0, 0,
+              0, 1, 0;
+  expected << 0, 1, 0,
+              0, 0, 1,
+              1, 0, 0;
+  // clang-format on
+  EXPECT_TRUE(nearM(rigid::RotInv(R), expected, kTol));
+}

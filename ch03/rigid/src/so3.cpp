@@ -35,6 +35,7 @@ Eigen::Matrix3d RotZ(double theta) {
   return R;
 }
 
+Eigen::Matrix3d RotInv(const Eigen::Matrix3d &S) { return S.transpose(); }
 bool isSO3(const Eigen::Matrix3d &R, double tol) {
   return ((R.transpose() * R - Eigen::Matrix3d::Identity()).norm() < tol &&
           (std::abs(R.determinant() - 1)) < tol);
