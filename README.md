@@ -1,5 +1,4 @@
 learning robotics from the book "Modern Robotics" by Kevin Lynch.
-commits might look AI generated but all the logical code is handwritten.
 
 ## ch02 - configuration space
 
