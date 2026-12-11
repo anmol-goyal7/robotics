@@ -132,3 +132,44 @@ TEST(TransToRp, RpToTransRebuildsT) {
   auto [R, p] = rigid::TransToRp(T);
   EXPECT_TRUE((rigid::RpToTrans(R, p) - T).norm() < kTol);
 }
+
+// ---- TransInv (MR 3.3.1) ----
+
+// Expected values from the Modern Robotics library docstring for TransInv.
+TEST(TransInv, MatchesModernRoboticsExample) {
+  Eigen::Matrix4d T, expected;
+  // clang-format off
+  T        << 1, 0,  0, 0,
+              0, 0, -1, 0,
+              0, 1,  0, 3,
+              0, 0,  0, 1;
+  expected << 1,  0, 0,  0,
+              0,  0, 1, -3,
+              0, -1, 0,  0,
+              0,  0, 0,  1;
+  // clang-format on
+  EXPECT_TRUE((rigid::TransInv(T) - expected).norm() < kTol);
+}
+
+TEST(TransInv, TimesOriginalIsIdentity) {
+  Eigen::Matrix4d T = rigid::RpToTrans(rigid::RotZ(0.9) * rigid::RotX(-0.4),
+                                       Eigen::Vector3d(2, -5, 1.5));
+  EXPECT_TRUE((rigid::TransInv(T) * T - Eigen::Matrix4d::Identity()).norm() <
+              kTol);
+  EXPECT_TRUE((T * rigid::TransInv(T) - Eigen::Matrix4d::Identity()).norm() <
+              kTol);
+}
+
+TEST(TransInv, PositionIsNotJustMinusP) {
+  // rotation is not identity, so -p alone would be wrong
+  Eigen::Vector3d p(1, 2, 3);
+  Eigen::Matrix4d T = rigid::RpToTrans(rigid::RotZ(M_PI / 2), p);
+  auto [Rinv, pinv] = rigid::TransToRp(rigid::TransInv(T));
+  EXPECT_FALSE((pinv + p).norm() < kTol);
+}
+
+TEST(TransInv, InverseOfInverseIsOriginal) {
+  Eigen::Matrix4d T =
+      rigid::RpToTrans(rigid::RotY(1.7), Eigen::Vector3d(-0.3, 0.8, 6));
+  EXPECT_TRUE((rigid::TransInv(rigid::TransInv(T)) - T).norm() < kTol);
+}
