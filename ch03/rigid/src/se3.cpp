@@ -4,6 +4,13 @@
 #include "so3.hpp"
 
 namespace rigid {
+
+bool isSE3(const Eigen::Matrix4d &T, double tol) {
+  Eigen::Matrix3d R = T.block<3, 3>(0, 0);
+  Eigen::RowVector4d bottom(0, 0, 0, 1);
+  return isSO3(R, tol) && (T.row(3) - bottom).norm() < tol;
+}
+
 Eigen::Matrix4d VecTose3(const Vec6 &se3) {
   Eigen::Matrix4d se3mat = Eigen::Matrix4d::Zero();
   Eigen::Vector3d w = se3.head<3>();
