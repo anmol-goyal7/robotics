@@ -209,3 +209,60 @@ TEST(isSE3, RejectsReflection) {
   Eigen::Matrix4d T = rigid::RpToTrans(R, Eigen::Vector3d::Zero());
   EXPECT_FALSE(rigid::isSE3(T));
 }
+
+// ---- Adjoint (MR 3.3.2) ----
+
+// Turntable centred at (2, 0, 0), spinning at 1 rad/s about z.
+TEST(Adjoint, TurntableExample) {
+  Eigen::Matrix4d T =
+      rigid::RpToTrans(Eigen::Matrix3d::Identity(), Eigen::Vector3d(2, 0, 0));
+  rigid::Vec6 Vb, expected;
+  Vb << 0, 0, 1, 0, 0, 0;
+  expected << 0, 0, 1, 0, -2, 0;
+  EXPECT_TRUE((rigid::Adjoint(T) * Vb - expected).norm() < kTol);
+}
+
+// Expected values from the Modern Robotics library docstring for Adjoint.
+TEST(Adjoint, MatchesModernRoboticsExample) {
+  Eigen::Matrix4d T;
+  rigid::Mat6 expected;
+  // clang-format off
+  T << 1, 0,  0, 0,
+       0, 0, -1, 0,
+       0, 1,  0, 3,
+       0, 0,  0, 1;
+  expected << 1, 0,  0, 0, 0,  0,
+              0, 0, -1, 0, 0,  0,
+              0, 1,  0, 0, 0,  0,
+              0, 0,  3, 1, 0,  0,
+              3, 0,  0, 0, 0, -1,
+              0, 0,  0, 0, 1,  0;
+  // clang-format on
+  EXPECT_TRUE((rigid::Adjoint(T) - expected).norm() < kTol);
+}
+
+TEST(Adjoint, IdentityTransformChangesNothing) {
+  EXPECT_TRUE((rigid::Adjoint(Eigen::Matrix4d::Identity()) -
+               rigid::Mat6::Identity())
+                  .norm() < kTol);
+}
+
+// Changing frames twice is the same as changing once with the product.
+TEST(Adjoint, ProductOfTransforms) {
+  Eigen::Matrix4d T1 = rigid::RpToTrans(rigid::RotZ(0.9) * rigid::RotX(-0.4),
+                                        Eigen::Vector3d(2, -5, 1.5));
+  Eigen::Matrix4d T2 =
+      rigid::RpToTrans(rigid::RotY(1.7), Eigen::Vector3d(-0.3, 0.8, 6));
+  EXPECT_TRUE((rigid::Adjoint(T1) * rigid::Adjoint(T2) -
+               rigid::Adjoint(T1 * T2))
+                  .norm() < kTol);
+}
+
+// Going to the other frame and back gives the same twist.
+TEST(Adjoint, InverseUndoesIt) {
+  Eigen::Matrix4d T = rigid::RpToTrans(rigid::RotZ(0.9) * rigid::RotX(-0.4),
+                                       Eigen::Vector3d(2, -5, 1.5));
+  EXPECT_TRUE((rigid::Adjoint(rigid::TransInv(T)) * rigid::Adjoint(T) -
+               rigid::Mat6::Identity())
+                  .norm() < kTol);
+}
