@@ -1,0 +1,33 @@
+<mujoco model="adjoint">
+  <option gravity="0 0 0"/>
+
+  <visual>
+    <headlight ambient=".45 .45 .45" diffuse=".8 .8 .8"/>
+    <global fovy="15"/>
+  </visual>
+
+  <asset>
+    <texture type="skybox" builtin="flat" rgb1=".1 .1 .12" rgb2=".1 .1 .12" width="32" height="32"/>
+    <texture name="grid" type="2d" builtin="checker" rgb1=".16 .16 .19" rgb2=".20 .20 .24" width="256" height="256"/>
+    <material name="grid" texture="grid" texrepeat="1 1" texuniform="true"/>
+  </asset>
+
+  <worldbody>
+    <geom name="floor" type="plane" size="12 12 .1" material="grid"/>
+
+    <!-- {s}: fixed at the world origin (x red, y green, z blue) -->
+    <geom type="capsule" fromto="0 0 .05  .7 0 .05" size=".03" rgba="1 .2 .2 1"/>
+    <geom type="capsule" fromto="0 0 .05  0 .7 .05" size=".03" rgba=".2 1 .2 1"/>
+    <geom type="capsule" fromto="0 0 .05  0 0 .75" size=".03" rgba=".3 .5 1 1"/>
+
+    <!-- {b}: disc centre. qpos = x y z  qw qx qy qz -->
+    <body name="disc" pos="0 1.5 .06">
+      <freejoint name="disc_free"/>
+      <geom type="cylinder" size=".8 .05" rgba=".36 .37 .43 1"/>
+      <geom type="box" pos=".62 0 .07" size=".1 .1 .05" rgba="1 .6 .1 1"/>
+      <geom type="capsule" fromto="0 0 .08  .45 0 .08" size=".025" rgba="1 .2 .2 1"/>
+      <geom type="capsule" fromto="0 0 .08  0 .45 .08" size=".025" rgba=".2 1 .2 1"/>
+      <geom type="capsule" fromto="0 0 .08  0 0 .55" size=".025" rgba=".3 .5 1 1"/>
+    </body>
+  </worldbody>
+</mujoco>
