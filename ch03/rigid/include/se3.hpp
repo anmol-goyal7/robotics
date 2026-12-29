@@ -15,4 +15,6 @@ std::pair<Eigen::Matrix3d, Eigen::Vector3d> TransToRp(const Eigen::Matrix4d &T);
 Eigen::Matrix4d TransInv(const Eigen::Matrix4d &T);
 
 Mat6 Adjoint(const Eigen::Matrix4d &T);
+
+Vec6 ForceToWrench(const Eigen::Vector3d &r, const Eigen::Vector3d &f);
 } // namespace rigid

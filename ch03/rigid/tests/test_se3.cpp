@@ -266,3 +266,33 @@ TEST(Adjoint, InverseUndoesIt) {
                rigid::Mat6::Identity())
                   .norm() < kTol);
 }
+
+// ---- ForceToWrench (MR 3.4) ----
+
+// Pushing a door 2 m from its hinge, which is at the origin.
+TEST(ForceToWrench, DoorExample) {
+  rigid::Vec6 expected;
+  expected << 0, 0, 6, 0, 3, 0;
+  EXPECT_TRUE((rigid::ForceToWrench(Eigen::Vector3d(2, 0, 0),
+                                    Eigen::Vector3d(0, 3, 0)) -
+               expected)
+                  .norm() < kTol);
+}
+
+// Pushing straight at the hinge does not turn the door.
+TEST(ForceToWrench, ForceThroughOriginHasNoMoment) {
+  rigid::Vec6 expected;
+  expected << 0, 0, 0, -4, 0, 0;
+  EXPECT_TRUE((rigid::ForceToWrench(Eigen::Vector3d(2, 0, 0),
+                                    Eigen::Vector3d(-4, 0, 0)) -
+               expected)
+                  .norm() < kTol);
+}
+
+// Sliding the contact point along the force's own line changes nothing.
+TEST(ForceToWrench, AnyPointOnTheLineOfForceGivesTheSameWrench) {
+  Eigen::Vector3d r(1, -2, 0.5), f(3, 1, -2);
+  rigid::Vec6 F = rigid::ForceToWrench(r, f);
+  EXPECT_GT(F.head<3>().norm(), kTol);
+  EXPECT_TRUE((F - rigid::ForceToWrench(r + 1.7 * f, f)).norm() < kTol);
+}

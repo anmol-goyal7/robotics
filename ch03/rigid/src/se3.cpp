@@ -63,4 +63,13 @@ Mat6 Adjoint(const Eigen::Matrix4d &T) {
 
 	return AdT;
 }
+
+Vec6 ForceToWrench(const Eigen::Vector3d &r, const Eigen::Vector3d &f) {
+	Vec6 F = Vec6::Zero();
+	Eigen::Vector3d m;
+	m = r.cross(f);
+	F << m, f;
+
+	return F;
+}
 } // namespace rigid
