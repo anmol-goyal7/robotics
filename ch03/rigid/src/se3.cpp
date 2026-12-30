@@ -72,4 +72,8 @@ Vec6 ForceToWrench(const Eigen::Vector3d &r, const Eigen::Vector3d &f) {
 
 	return F;
 }
+
+double Power(const Vec6 &V, const Vec6 &F) {
+	return V.dot(F);
+}
 } // namespace rigid

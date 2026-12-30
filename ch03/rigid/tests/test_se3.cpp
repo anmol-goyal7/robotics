@@ -296,3 +296,33 @@ TEST(ForceToWrench, AnyPointOnTheLineOfForceGivesTheSameWrench) {
   EXPECT_GT(F.head<3>().norm(), kTol);
   EXPECT_TRUE((F - rigid::ForceToWrench(r + 1.7 * f, f)).norm() < kTol);
 }
+
+// ---- Power (MR 3.4) ----
+
+// The 3 N door push, with the door swinging at 2 rad/s: 3 N * 4 m/s = 12 W.
+TEST(Power, DoorExample) {
+  rigid::Vec6 V;
+  V << 0, 0, 2, 0, 0, 0;
+  rigid::Vec6 F = rigid::ForceToWrench(Eigen::Vector3d(2, 0, 0),
+                                       Eigen::Vector3d(0, 3, 0));
+  EXPECT_NEAR(rigid::Power(V, F), 12, kTol);
+}
+
+// A force at right angles to the motion adds no energy.
+TEST(Power, SidewaysForceGivesZero) {
+  rigid::Vec6 V, F;
+  V << 0, 0, 0, 2, 0, 0;
+  F << 0, 0, 0, 0, 5, 0;
+  EXPECT_NEAR(rigid::Power(V, F), 0, kTol);
+}
+
+// Same answer as force dot velocity at the point where the force acts.
+TEST(Power, MatchesForceTimesVelocityOfThePoint) {
+  Eigen::Vector3d r(1, -2, 0.5), f(3, 1, -2);
+  Eigen::Vector3d w(0.4, -1.1, 0.9), v(-2, 0.3, 1.5);
+  rigid::Vec6 V;
+  V << w, v;
+  Eigen::Vector3d pointVelocity = v + w.cross(r);
+  EXPECT_NEAR(rigid::Power(V, rigid::ForceToWrench(r, f)),
+              f.dot(pointVelocity), kTol);
+}

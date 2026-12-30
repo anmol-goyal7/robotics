@@ -17,4 +17,5 @@ Eigen::Matrix4d TransInv(const Eigen::Matrix4d &T);
 Mat6 Adjoint(const Eigen::Matrix4d &T);
 
 Vec6 ForceToWrench(const Eigen::Vector3d &r, const Eigen::Vector3d &f);
+double Power(const Vec6 &V, const Vec6 &F);
 } // namespace rigid
