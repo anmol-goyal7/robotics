@@ -266,3 +266,109 @@ TEST(Adjoint, InverseUndoesIt) {
                rigid::Mat6::Identity())
                   .norm() < kTol);
 }
+
+// ---- ForceToWrench (MR 3.4) ----
+
+// Pushing a door 2 m from its hinge, which is at the origin.
+TEST(ForceToWrench, DoorExample) {
+  rigid::Vec6 expected;
+  expected << 0, 0, 6, 0, 3, 0;
+  EXPECT_TRUE((rigid::ForceToWrench(Eigen::Vector3d(2, 0, 0),
+                                    Eigen::Vector3d(0, 3, 0)) -
+               expected)
+                  .norm() < kTol);
+}
+
+// Pushing straight at the hinge does not turn the door.
+TEST(ForceToWrench, ForceThroughOriginHasNoMoment) {
+  rigid::Vec6 expected;
+  expected << 0, 0, 0, -4, 0, 0;
+  EXPECT_TRUE((rigid::ForceToWrench(Eigen::Vector3d(2, 0, 0),
+                                    Eigen::Vector3d(-4, 0, 0)) -
+               expected)
+                  .norm() < kTol);
+}
+
+// Sliding the contact point along the force's own line changes nothing.
+TEST(ForceToWrench, AnyPointOnTheLineOfForceGivesTheSameWrench) {
+  Eigen::Vector3d r(1, -2, 0.5), f(3, 1, -2);
+  rigid::Vec6 F = rigid::ForceToWrench(r, f);
+  EXPECT_GT(F.head<3>().norm(), kTol);
+  EXPECT_TRUE((F - rigid::ForceToWrench(r + 1.7 * f, f)).norm() < kTol);
+}
+
+// ---- Power (MR 3.4) ----
+
+// The 3 N door push, with the door swinging at 2 rad/s: 3 N * 4 m/s = 12 W.
+TEST(Power, DoorExample) {
+  rigid::Vec6 V;
+  V << 0, 0, 2, 0, 0, 0;
+  rigid::Vec6 F = rigid::ForceToWrench(Eigen::Vector3d(2, 0, 0),
+                                       Eigen::Vector3d(0, 3, 0));
+  EXPECT_NEAR(rigid::Power(V, F), 12, kTol);
+}
+
+// A force at right angles to the motion adds no energy.
+TEST(Power, SidewaysForceGivesZero) {
+  rigid::Vec6 V, F;
+  V << 0, 0, 0, 2, 0, 0;
+  F << 0, 0, 0, 0, 5, 0;
+  EXPECT_NEAR(rigid::Power(V, F), 0, kTol);
+}
+
+// Same answer as force dot velocity at the point where the force acts.
+TEST(Power, MatchesForceTimesVelocityOfThePoint) {
+  Eigen::Vector3d r(1, -2, 0.5), f(3, 1, -2);
+  Eigen::Vector3d w(0.4, -1.1, 0.9), v(-2, 0.3, 1.5);
+  rigid::Vec6 V;
+  V << w, v;
+  Eigen::Vector3d pointVelocity = v + w.cross(r);
+  EXPECT_NEAR(rigid::Power(V, rigid::ForceToWrench(r, f)),
+              f.dot(pointVelocity), kTol);
+}
+
+// ---- ChangeWrenchFrame (MR 3.4) ----
+
+// The door push seen from the handle: the force acts at the origin, no moment.
+TEST(ChangeWrenchFrame, DoorHingeToHandle) {
+  Eigen::Matrix4d Tab =
+      rigid::RpToTrans(Eigen::Matrix3d::Identity(), Eigen::Vector3d(2, 0, 0));
+  rigid::Vec6 Fa, expected;
+  Fa << 0, 0, 6, 0, 3, 0;
+  expected << 0, 0, 0, 0, 3, 0;
+  EXPECT_TRUE((rigid::ChangeWrenchFrame(Tab, Fa) - expected).norm() < kTol);
+}
+
+// The same push on the same motion gives the same power in every frame.
+TEST(ChangeWrenchFrame, PowerIsTheSameInBothFrames) {
+  Eigen::Matrix4d Tab = rigid::RpToTrans(rigid::RotZ(0.9) * rigid::RotX(-0.4),
+                                         Eigen::Vector3d(2, -5, 1.5));
+  rigid::Vec6 Vb, Fa;
+  Vb << 0.4, -1.1, 0.9, -2, 0.3, 1.5;
+  Fa << 1, 4, -2, 3, 1, -6;
+  rigid::Vec6 Va = rigid::Adjoint(Tab) * Vb;
+  rigid::Vec6 Fb = rigid::ChangeWrenchFrame(Tab, Fa);
+  EXPECT_NEAR(rigid::Power(Va, Fa), rigid::Power(Vb, Fb), kTol);
+}
+
+// Rebuilding the wrench from r and f written in {b} gives the same answer.
+TEST(ChangeWrenchFrame, MatchesForceToWrenchInTheNewFrame) {
+  Eigen::Matrix3d R = rigid::RotY(1.7) * rigid::RotZ(-0.6);
+  Eigen::Vector3d p(-0.3, 0.8, 6), ra(1, -2, 0.5), fa(3, 1, -2);
+  Eigen::Vector3d rb = R.transpose() * (ra - p), fb = R.transpose() * fa;
+  EXPECT_TRUE((rigid::ChangeWrenchFrame(rigid::RpToTrans(R, p),
+                                        rigid::ForceToWrench(ra, fa)) -
+               rigid::ForceToWrench(rb, fb))
+                  .norm() < kTol);
+}
+
+// Going to the other frame and back gives the same wrench.
+TEST(ChangeWrenchFrame, InverseUndoesIt) {
+  Eigen::Matrix4d Tab = rigid::RpToTrans(rigid::RotZ(0.9) * rigid::RotX(-0.4),
+                                         Eigen::Vector3d(2, -5, 1.5));
+  rigid::Vec6 Fa;
+  Fa << 1, 4, -2, 3, 1, -6;
+  rigid::Vec6 Fb = rigid::ChangeWrenchFrame(Tab, Fa);
+  EXPECT_TRUE((rigid::ChangeWrenchFrame(rigid::TransInv(Tab), Fb) - Fa).norm() <
+              kTol);
+}

@@ -63,4 +63,21 @@ Mat6 Adjoint(const Eigen::Matrix4d &T) {
 
 	return AdT;
 }
+
+Vec6 ForceToWrench(const Eigen::Vector3d &r, const Eigen::Vector3d &f) {
+	Vec6 F = Vec6::Zero();
+	Eigen::Vector3d m;
+	m = r.cross(f);
+	F << m, f;
+
+	return F;
+}
+
+double Power(const Vec6 &V, const Vec6 &F) {
+	return V.dot(F);
+}
+
+Vec6 ChangeWrenchFrame(const Eigen::Matrix4d &Tab, const Vec6 &Fa) {
+	return Adjoint(Tab).transpose() * Fa;
+}
 } // namespace rigid
