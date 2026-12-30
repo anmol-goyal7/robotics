@@ -326,3 +326,49 @@ TEST(Power, MatchesForceTimesVelocityOfThePoint) {
   EXPECT_NEAR(rigid::Power(V, rigid::ForceToWrench(r, f)),
               f.dot(pointVelocity), kTol);
 }
+
+// ---- ChangeWrenchFrame (MR 3.4) ----
+
+// The door push seen from the handle: the force acts at the origin, no moment.
+TEST(ChangeWrenchFrame, DoorHingeToHandle) {
+  Eigen::Matrix4d Tab =
+      rigid::RpToTrans(Eigen::Matrix3d::Identity(), Eigen::Vector3d(2, 0, 0));
+  rigid::Vec6 Fa, expected;
+  Fa << 0, 0, 6, 0, 3, 0;
+  expected << 0, 0, 0, 0, 3, 0;
+  EXPECT_TRUE((rigid::ChangeWrenchFrame(Tab, Fa) - expected).norm() < kTol);
+}
+
+// The same push on the same motion gives the same power in every frame.
+TEST(ChangeWrenchFrame, PowerIsTheSameInBothFrames) {
+  Eigen::Matrix4d Tab = rigid::RpToTrans(rigid::RotZ(0.9) * rigid::RotX(-0.4),
+                                         Eigen::Vector3d(2, -5, 1.5));
+  rigid::Vec6 Vb, Fa;
+  Vb << 0.4, -1.1, 0.9, -2, 0.3, 1.5;
+  Fa << 1, 4, -2, 3, 1, -6;
+  rigid::Vec6 Va = rigid::Adjoint(Tab) * Vb;
+  rigid::Vec6 Fb = rigid::ChangeWrenchFrame(Tab, Fa);
+  EXPECT_NEAR(rigid::Power(Va, Fa), rigid::Power(Vb, Fb), kTol);
+}
+
+// Rebuilding the wrench from r and f written in {b} gives the same answer.
+TEST(ChangeWrenchFrame, MatchesForceToWrenchInTheNewFrame) {
+  Eigen::Matrix3d R = rigid::RotY(1.7) * rigid::RotZ(-0.6);
+  Eigen::Vector3d p(-0.3, 0.8, 6), ra(1, -2, 0.5), fa(3, 1, -2);
+  Eigen::Vector3d rb = R.transpose() * (ra - p), fb = R.transpose() * fa;
+  EXPECT_TRUE((rigid::ChangeWrenchFrame(rigid::RpToTrans(R, p),
+                                        rigid::ForceToWrench(ra, fa)) -
+               rigid::ForceToWrench(rb, fb))
+                  .norm() < kTol);
+}
+
+// Going to the other frame and back gives the same wrench.
+TEST(ChangeWrenchFrame, InverseUndoesIt) {
+  Eigen::Matrix4d Tab = rigid::RpToTrans(rigid::RotZ(0.9) * rigid::RotX(-0.4),
+                                         Eigen::Vector3d(2, -5, 1.5));
+  rigid::Vec6 Fa;
+  Fa << 1, 4, -2, 3, 1, -6;
+  rigid::Vec6 Fb = rigid::ChangeWrenchFrame(Tab, Fa);
+  EXPECT_TRUE((rigid::ChangeWrenchFrame(rigid::TransInv(Tab), Fb) - Fa).norm() <
+              kTol);
+}
